@@ -7,6 +7,7 @@ import type { UpdaterCodedMessage } from '../../../shared/updater/updater-failur
 import { isTeamUpdatesDisabled, requiredMinimumVersion } from '../releases/updater-release-policy'
 import { UpdaterState as BaseUpdaterState } from './updater-state'
 import { isMacInstallerReady } from '../mac-install/updater-mac-install'
+import { isTaskGroupsPatchedLocalVersion } from '../taskgroups-patcher-update-guard'
 
 export abstract class UpdaterStatus extends BaseUpdaterState {
   protected isTeamUpdatesDisabled(): boolean {
@@ -14,6 +15,9 @@ export abstract class UpdaterStatus extends BaseUpdaterState {
   }
 
   protected getEffectiveAutomaticUpdateMode(): AutomaticUpdateMode {
+    if (isTaskGroupsPatchedLocalVersion(app.getVersion())) {
+      return 'off'
+    }
     const team = this.getTeamUpdatePolicy?.()
     const currentVersion = app.getVersion()
     if (isTeamUpdatesDisabled(team, currentVersion)) {

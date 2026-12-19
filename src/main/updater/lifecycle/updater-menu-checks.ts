@@ -11,9 +11,14 @@ import { UpdaterCodedError } from './updater-coded-error'
 import { UpdaterScheduling } from './updater-scheduling'
 import { isPendingTeamRestart, ReleaseFeedPreflightError } from './updater-state'
 import type { UpdateCheckVariant } from './updater-types'
+import { isTaskGroupsPatchedLocalVersion } from '../taskgroups-patcher-update-guard'
 
 export abstract class UpdaterMenuChecks extends UpdaterScheduling {
   protected checkForUpdatesFromMenu(options?: UpdateCheckOptions): void {
+    if (isTaskGroupsPatchedLocalVersion(app.getVersion())) {
+      this.sendStatus({ state: 'not-available', userInitiated: true })
+      return
+    }
     if (
       this.pendingQuitAndInstallTimer ||
       this.quitAndInstallInProgress ||
